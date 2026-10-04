@@ -151,7 +151,7 @@ elif diff < -0.03:
     st.warning(f"⚠️ GAT liegt hinten: {pct(a.acc_gat, 1)} gegen {pct(a.acc_gcn, 1)} beim GCN. Aufmerksamkeit kostet zusätzliche Parameter, die aus {int(a.train_mask.sum())} bekannten Etiketten gelernt werden müssen.")
 else:
     st.info(f"Kein klarer Unterschied: GAT {pct(a.acc_gat, 1)}, GCN {pct(a.acc_gcn, 1)} (GAT ohne Aufmerksamkeit {pct(a.acc_uniform, 1)}).")
-st.caption(f"Zum Vergleich: GCN mit **bekannter** Zuverlässigkeit (unzuverlässige Nachbarn von Hand auf ein Fünftel herunterwichtet): {pct(a.acc_oracle, 1)}. Raten (häufigster Typ): {pct(a.majority_rate(), 1)}.")
+st.caption(f"Zum Vergleich: GCN mit **bekannter** Zuverlässigkeit (unzuverlässige Nachbarn von Hand auf ein Fünftel heruntergewichtet): {pct(a.acc_oracle, 1)}. Raten (häufigster Typ): {pct(a.majority_rate(), 1)}.")
 
 st.markdown("---")
 
@@ -276,7 +276,7 @@ st.markdown(
 | **Erzeugte Daten, acht Gebiete je Messpunkt** | Vier Merkmale, ein Kennzeichen, Voronoi-Zonen: die Zahlen gelten für dieses Vehikel; die Standardfehler sind groß. | – |
 """
 )
-st.caption("Die Linie: GCN → GraphSAGE, GAT → GATv2, GIN → Graph Transformer (GraphSAGE, GATv2, GIN und Graph Transformer noch nicht gebaut).")
+st.caption("Die Linie: GCN → GraphSAGE, GAT → GATv2, GIN → Graph Transformer (GraphSAGE, GATv2, GIN und Graph Transformer sind inzwischen gebaut).")
 
 st.markdown("---")
 
@@ -303,6 +303,6 @@ Implementiert in `gat_algorithm.py` (Schichten, Gradienten, Adam, Maße), `gat_s
 st.markdown("---")
 st.caption(
     "Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – "
-    "Operations Research und Machine Learning. Interesse an einer maßgeschneiderten Lösung für "
-    "Ihr Unternehmen? [Kontakt aufnehmen](https://sebastianhanisch.net/kontakt.html)"
+    "Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). "
+    "Mehr zur Reihe: [Graph Neural Networks: vom GCN zum Transformer](https://sebastianhanisch.net/konzepte-graph-neural-networks.html)."
 )

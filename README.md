@@ -3,7 +3,7 @@
 **[→ Demo live ausprobieren](https://sebastianhanisch-gat-demo.streamlit.app/)**
 
 Zweites Stück der **Graph-Neural-Network-Linie** der "Konzepte"-Reihe im Portfolio von [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning – und Nachfolger von
-[gcn-demo](https://sebastianhanisch-gcn-demo.streamlit.app/) (GCN → GraphSAGE, GAT → GATv2, GIN → Graph Transformer; GraphSAGE, GATv2, GIN und Graph Transformer sind noch nicht gebaut).
+[gcn-demo](https://sebastianhanisch-gcn-demo.streamlit.app/) (GCN → GraphSAGE, GAT → GATv2, GIN → Graph Transformer; GraphSAGE, GATv2, GIN und Graph Transformer sind inzwischen gebaut).
 
 Vehikel **D "Liefergebiete"** wie im Vorgänger (Kunden in räumlichen Gebietstypen, vier verrauschte Merkmale, Graph der nächsten Nachbarn, wenige bekannte Etiketten), **erweitert um unzuverlässige Kunden**: ein Anteil der Kunden hat
 lückenhafte Telematik – ihre Merkmale sind zusätzlich stark verrauscht, und ein fünftes Merkmal ("Meldeausfall") zeigt es an. Ein GCN mittelt alle Nachbarn gleich, auch die unzuverlässigen. Ein **Graph Attention Network**
@@ -24,7 +24,7 @@ hier messbar: GATs Bewertung ist eine **Summe** aus Empfänger- und Senderanteil
 - **GAT** (`gat_algorithm.py`): zwei Schichten – 4 Köpfe × 8 Merkmale mit ReLU, dann ein Kopf mit den Klassen-Logits; Bewertung $e_{ij} = \mathrm{LeakyReLU}_{0{,}2}(a_E\cdot Wh_i + a_S\cdot Wh_j)$ über Nachbarn und Schleife,
   Softmax je Kunde; Kreuzentropie auf den bekannten Kunden, Gewichtszerfall $5\cdot10^{-4}$ (nur auf $W$), Adam (0,01), 200 Epochen, **kein Dropout, nichts am Test abgestimmt**. Abweichung vom Aufsatz: ReLU statt ELU, kein Dropout.
 - **Vergleiche:** GCN (16 verdeckte Einheiten) und MLP ($\hat A = I$) wie im Vorgänger; **GAT ohne gelernte Aufmerksamkeit** (Bewertungsvektoren bei 0 gehalten: alle Nachbarn zählen gleich, aber dieselben Köpfe und Merkmale – trennt Aufmerksamkeit
-  von zusätzlicher Kapazität); **GCN mit bekannter Zuverlässigkeit** (unzuverlässige Nachbarn von Hand auf ein Fünftel herunterwichtet; Referenz, nicht lernbar).
+  von zusätzlicher Kapazität); **GCN mit bekannter Zuverlässigkeit** (unzuverlässige Nachbarn von Hand auf ein Fünftel heruntergewichtet; Referenz, nicht lernbar).
 
 ## Methodik
 
@@ -96,3 +96,7 @@ streamlit run app.py
 ```
 
 Gebaut mit Streamlit, Plotly und numpy.
+
+---
+
+Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). Mehr zur Reihe: [Graph Neural Networks: vom GCN zum Transformer](https://sebastianhanisch.net/konzepte-graph-neural-networks.html).
