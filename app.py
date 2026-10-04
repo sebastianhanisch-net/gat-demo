@@ -168,10 +168,13 @@ w_gat, w_gcn = a.mean_alpha()[node, nb], a.gcn_weights()[node, nb]
 order = np.argsort(-w_gat)
 rows = [{"Nachbar": int(nb[k]), "Zuverlässig": "nein" if g.U[nb[k]] else "ja", "Wahrer Typ": C.CLASS_NAMES[g.y[nb[k]]], "GCN-Gewicht": de(w_gcn[k], 3), "GAT-Aufmerksamkeit (Mittel der 4 Köpfe)": de(w_gat[k], 3)} for k in order]
 st.dataframe(rows, hide_index=True)
-st.caption(
-    f"Kunde {node} ({'unzuverlässig' if g.U[node] else 'zuverlässig'}) hat {len(nb)} Nachbarn, davon {int(g.U[nb].sum())} unzuverlässig. Die Aufmerksamkeit der Schicht 1 (Mittel der Köpfe) legt {pct(float(w_gat[g.U[nb]].sum() / w_gat.sum()))} des "
-    f"Nachbargewichts auf die unzuverlässigen, das GCN {pct(float(w_gcn[g.U[nb]].sum() / w_gcn.sum()))}. Eigengewicht des Kunden: GAT {de(a.mean_alpha()[node, node], 3)}, GCN {de(a.gcn_weights()[node, node], 3)}."
-)
+if len(nb) == 0:
+    st.caption(f"Kunde {node} ({'unzuverlässig' if g.U[node] else 'zuverlässig'}) hat keine Nachbarn (bei vielen falschen Kanten möglich): es gibt nichts zu gewichten, er sieht nur sich selbst (Eigengewicht {de(a.mean_alpha()[node, node], 3)}).")
+else:
+    st.caption(
+        f"Kunde {node} ({'unzuverlässig' if g.U[node] else 'zuverlässig'}) hat {len(nb)} Nachbarn, davon {int(g.U[nb].sum())} unzuverlässig. Die Aufmerksamkeit der Schicht 1 (Mittel der Köpfe) legt {pct(float(w_gat[g.U[nb]].sum() / w_gat.sum()))} des "
+        f"Nachbargewichts auf die unzuverlässigen, das GCN {pct(float(w_gcn[g.U[nb]].sum() / w_gcn.sum()))}. Eigengewicht des Kunden: GAT {de(a.mean_alpha()[node, node], 3)}, GCN {de(a.gcn_weights()[node, node], 3)}."
+    )
 st.markdown("##### Was jeder Kopf über alle Kunden tut")
 st.plotly_chart(build_heads(a), width="stretch", key="heads_chart")
 masses = A.head_masses(a.alphas, g.A, g.U)

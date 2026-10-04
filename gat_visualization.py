@@ -68,7 +68,7 @@ def build_attention_view(a, node):
     w_gat = a.mean_alpha()[node, nbrs]
     fig = make_subplots(rows=1, cols=2, subplot_titles=("GCN: Gewicht aus den Graden", "GAT: mittlere Aufmerksamkeit (Schicht 1)"), horizontal_spacing=0.06)
     for col, w in ((1, w_gcn), (2, w_gat)):
-        scale = 14.0 / max(w.max(), 1e-9)
+        scale = 14.0 / max(float(w.max()) if len(w) else 0.0, 1e-9)                  # Kunde ohne Nachbarn (bei vielen falschen Kanten möglich): nichts zu zeichnen
         for j, wj in zip(nbrs, w):
             fig.add_trace(go.Scatter(x=[g.xy[node, 0], g.xy[j, 0]], y=[g.xy[node, 1], g.xy[j, 1]], mode="lines", line=dict(width=max(0.8, wj * scale), color="rgba(120,120,120,0.55)"), showlegend=False, hoverinfo="skip"), row=1, col=col)
         rel = ~g.U[nbrs]
