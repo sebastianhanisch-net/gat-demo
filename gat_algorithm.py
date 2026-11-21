@@ -1,8 +1,8 @@
 """GAT nach Veličković et al. (2018) und die Vergleichsnetze GCN und MLP, von Grund auf in numpy.
 
-GAT-Schicht mit K Köpfen: Wh = H W; Bewertung e_ij = LeakyReLU(a_quelle . Wh_i + a_ziel . Wh_j) für jede Kante (und die Schleife i-i); Aufmerksamkeit alpha_ij = softmax_j e_ij über die Nachbarn von i;
+GAT-Schicht mit K Köpfen: Wh = H W; Bewertung e_ij = LeakyReLU(a_quelle . Wh_i + a_ziel . Wh_j) für jede Kante (und die Schleife i-i); Attention alpha_ij = softmax_j e_ij über die Nachbarn von i;
 Ausgabe h_i = Summe_j alpha_ij Wh_j je Kopf, Köpfe nebeneinander gelegt. Zwei Schichten: 4 Köpfe x 8 Merkmale mit ReLU, dann ein Kopf mit den Klassen-Logits. Kein Dropout (feste Epochenzahl, nichts am Test abgestimmt).
-Die Bewertung ist eine SUMME aus einem Anteil des empfangenden und einem des sendenden Knotens: die Rangfolge der Nachbarn hängt nur vom Nachbarn ab, nie vom Knoten, der fragt ("statische Aufmerksamkeit")."""
+Die Bewertung ist eine SUMME aus einem Anteil des empfangenden und einem des sendenden Knotens: die Rangfolge der Nachbarn hängt nur vom Nachbarn ab, nie vom Knoten, der fragt ("statische Attention")."""
 
 from dataclasses import dataclass, field
 
@@ -228,7 +228,7 @@ def predict_gat(model, A, X):
 
 
 def attention_layer1(model, A, X):
-    """Aufmerksamkeit der ersten Schicht: Liste (je Kopf) von Matrizen alpha (n x n) und die Ziel-Bewertungen t (n, Köpfe)."""
+    """Attention der ersten Schicht: Liste (je Kopf) von Matrizen alpha (n x n) und die Ziel-Bewertungen t (n, Köpfe)."""
     _, (o1, c1, h1, c2) = gat_forward(model.params, X, edge_mask(A))
     return c1[4], c1[3]
 
@@ -243,7 +243,7 @@ def neighbor_mass(weights, A, U):
 
 
 def ranking_consistency(alphas, t, A):
-    """Anteil der Nachbarpaare (j, k) eines Knotens i, deren Aufmerksamkeitsrangfolge (alpha_ij gegen alpha_ik) mit der Rangfolge der Ziel-Bewertung (t_j gegen t_k) übereinstimmt - je Kopf gemittelt.
+    """Anteil der Nachbarpaare (j, k) eines Knotens i, deren Attention-Rangfolge (alpha_ij gegen alpha_ik) mit der Rangfolge der Ziel-Bewertung (t_j gegen t_k) übereinstimmt - je Kopf gemittelt.
     Bei der GAT-Bewertung ist das immer 1: die Rangfolge der Nachbarn hängt nicht vom fragenden Knoten ab."""
     n = A.shape[0]
     agree = total = 0
@@ -271,7 +271,7 @@ def oracle_ahat(A, U, w=0.2):
 
 
 def attention_layer1_init(seed, X, A, heads=C.HEADS, f=C.HEAD_DIM, n_classes=3):
-    """Aufmerksamkeit der ersten Schicht bei der Anfangsbelegung (vor jedem Training) - Vergleichsmaß dafür, was das Training verändert."""
+    """Attention der ersten Schicht bei der Anfangsbelegung (vor jedem Training) - Vergleichsmaß dafür, was das Training verändert."""
     p = init_gat(X.shape[1], heads, f, n_classes, seed)
     return layer_forward(X, p["W1"], p["as1"], p["ad1"], edge_mask(A))[1][4]
 

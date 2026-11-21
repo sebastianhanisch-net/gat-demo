@@ -1,4 +1,4 @@
-"""GAT-Kern: Handrechnung, Vorwärtsrechnung gegen explizite Schleifen, Gradienten gegen zentrale Differenzen, statische Aufmerksamkeit, Ablation; GCN/MLP-Grundlagen und Orakel-Matrix."""
+"""GAT-Kern: Handrechnung, Vorwärtsrechnung gegen explizite Schleifen, Gradienten gegen zentrale Differenzen, statische Attention, Ablation; GCN/MLP-Grundlagen und Orakel-Matrix."""
 
 import numpy as np
 import pytest

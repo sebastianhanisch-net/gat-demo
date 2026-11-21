@@ -23,7 +23,7 @@ def test_preset_standard():
 
 
 def test_preset_five_labels():
-    a = analyse_preset("Nur 5 Etiketten je Gebietstyp")
+    a = analyse_preset("Nur 5 Labels je Gebietstyp")
     assert int(a.train_mask.sum()) == 15 and a.acc_gat == pytest.approx(0.557, abs=0.02) and a.acc_gcn == pytest.approx(0.503, abs=0.02) and a.acc_mlp == pytest.approx(0.497, abs=0.02) and a.majority_rate() == pytest.approx(0.357, abs=0.002)
 
 
@@ -46,7 +46,7 @@ def test_preset_wrong_edges():
 
 
 def test_preset_forty_labels():
-    a = analyse_preset("40 Etiketten, 300 Kunden")
+    a = analyse_preset("40 Labels, 300 Kunden")
     assert a.acc_gat == pytest.approx(0.878, abs=0.02) and a.acc_gcn == pytest.approx(0.778, abs=0.02) and a.acc_uniform == pytest.approx(0.828, abs=0.02) and a.acc_oracle == pytest.approx(0.878, abs=0.02)
 
 
@@ -103,7 +103,7 @@ def ablation():
 def test_ablation_experiment(ablation):
     r = ablation
     assert r["gat"] == pytest.approx(0.866, abs=0.04) and r["uniform"] == pytest.approx(0.772, abs=0.04) and r["gcn"] == pytest.approx(0.769, abs=0.04) and r["mlp"] == pytest.approx(0.502, abs=0.04) and r["oracle"] == pytest.approx(0.789, abs=0.04)
-    assert r["gat_minus_uniform"] == pytest.approx(0.094, abs=0.04) and r["gat_minus_uniform"] > 3 * r["gat_minus_uniform_se"]                                # die Aufmerksamkeit, nicht die Köpfe
+    assert r["gat_minus_uniform"] == pytest.approx(0.094, abs=0.04) and r["gat_minus_uniform"] > 3 * r["gat_minus_uniform_se"]                                # die Attention, nicht die Köpfe
     assert abs(r["uniform_minus_gcn"]) < 0.03                                                                                                        # gemessen +0,4 +- 0,8
     assert r["gat"] > r["oracle"] + 0.03                                                                                                            # von Hand herunterwichten reicht nicht
     assert r["mass_trained"] == pytest.approx(0.738, abs=0.05) and r["mass_init"] == pytest.approx(0.604, abs=0.05) and r["share_unreliable"] == pytest.approx(0.509, abs=0.01)

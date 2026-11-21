@@ -1,6 +1,6 @@
 """Vehikel D "Liefergebiete" (wie gcn-demo) mit unzuverlässigen Kunden: n Kunden in einem 100 x 100 km großen Gebiet, räumlich zusammenhängende Gebietstypen (nächstes von K verdeckten Zentren), vier Merkmale je Kunde mit
 Mittelwerten je Gebietstyp; der Graph verbindet räumliche Nachbarn. Neu: ein Anteil der Kunden ist **unzuverlässig** (lückenhafte Telematik): ihre Merkmale sind zusätzlich stark verrauscht, und ein fünftes Merkmal
-("Meldeausfall") zeigt das an. Ein GCN mittelt alle Nachbarn gleich, auch die unzuverlässigen; Aufmerksamkeit kann sie herunterwichten. Falsche Kanten wie in gcn-demo."""
+("Meldeausfall") zeigt das an. Ein GCN mittelt alle Nachbarn gleich, auch die unzuverlässigen; Attention kann sie herunterwichten. Falsche Kanten wie in gcn-demo."""
 
 from dataclasses import dataclass
 
@@ -89,7 +89,7 @@ def generate(n=C.DEFAULT_N, n_classes=C.DEFAULT_CLASSES, k=C.DEFAULT_NEIGHBORS, 
 
 
 def split(y, per_class, seed):
-    """Je Gebietstyp `per_class` bekannte Etiketten (Training); alle übrigen Kunden sind unbekannt und dienen der Prüfung."""
+    """Je Gebietstyp `per_class` bekannte Labels (Training); alle übrigen Kunden sind unbekannt und dienen der Prüfung."""
     rng = np.random.default_rng([seed, 7])
     train = np.zeros(len(y), dtype=bool)
     for c in np.unique(y):

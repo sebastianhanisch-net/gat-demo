@@ -29,7 +29,7 @@ def _base(fig, height):
 
 
 def build_map(a, model, epoch):
-    """Kunden im Gebiet: Farbe = Vorhersage (oder wahrer Typ), Quadrat = unzuverlässiger Kunde, x = falsch vorhergesagt, schwarzer Ring = bekanntes Etikett. model: 'gat', 'gcn' oder 'truth'."""
+    """Kunden im Gebiet: Farbe = Vorhersage (oder wahrer Typ), Quadrat = unzuverlässiger Kunde, x = falsch vorhergesagt, schwarzer Ring = bekanntes Label. model: 'gat', 'gcn' oder 'truth'."""
     g = a.graph
     if model == "truth":
         pred = g.y
@@ -54,19 +54,19 @@ def build_map(a, model, epoch):
         if bad.any():
             fig.add_trace(go.Scatter(x=g.xy[bad, 0], y=g.xy[bad, 1], mode="markers", marker=dict(size=12, symbol="x", color="black", line=dict(width=1.5)), name="falsch vorhergesagt"))
     tr = a.train_mask
-    fig.add_trace(go.Scatter(x=g.xy[tr, 0], y=g.xy[tr, 1], mode="markers", marker=dict(size=15, symbol="circle-open", color="black", line=dict(width=2)), name="bekanntes Etikett"))
+    fig.add_trace(go.Scatter(x=g.xy[tr, 0], y=g.xy[tr, 1], mode="markers", marker=dict(size=15, symbol="circle-open", color="black", line=dict(width=2)), name="bekanntes Label"))
     fig.update_xaxes(range=[-2, C.AREA + 2], showgrid=False, zeroline=False, showticklabels=False, scaleanchor="y")
     fig.update_yaxes(range=[-2, C.AREA + 2], showgrid=False, zeroline=False, showticklabels=False)
     return _base(fig, 470).update_layout(legend=dict(orientation="h", y=-0.05), margin=dict(l=10, r=10, t=10, b=10))
 
 
 def build_attention_view(a, node):
-    """Die Nachbarschaft eines Kunden zweimal: Strichbreite = Gewicht der Nachbarn beim GCN (links, nur aus den Graden) und die mittlere Aufmerksamkeit der ersten GAT-Schicht (rechts). Orange = unzuverlässiger Nachbar."""
+    """Die Nachbarschaft eines Kunden zweimal: Strichbreite = Gewicht der Nachbarn beim GCN (links, nur aus den Graden) und die mittlere Attention der ersten GAT-Schicht (rechts). Orange = unzuverlässiger Nachbar."""
     g = a.graph
     nbrs = np.flatnonzero(g.A[node])
     w_gcn = a.gcn_weights()[node, nbrs]
     w_gat = a.mean_alpha()[node, nbrs]
-    fig = make_subplots(rows=1, cols=2, subplot_titles=("GCN: Gewicht aus den Graden", "GAT: mittlere Aufmerksamkeit (Schicht 1)"), horizontal_spacing=0.06)
+    fig = make_subplots(rows=1, cols=2, subplot_titles=("GCN: Gewicht aus den Graden", "GAT: mittlere Attention (Schicht 1)"), horizontal_spacing=0.06)
     for col, w in ((1, w_gcn), (2, w_gat)):
         scale = 14.0 / max(float(w.max()) if len(w) else 0.0, 1e-9)                  # Kunde ohne Nachbarn (bei vielen falschen Kanten möglich): nichts zu zeichnen
         for j, wj in zip(nbrs, w):
@@ -123,7 +123,7 @@ def _lines(rows, xkey, xtitle, models, height=340, reverse=False):
 
 
 def build_labels(rows):
-    fig = _lines(rows, "labels", "Bekannte Etiketten je Gebietstyp", ("gat", "gcn", "mlp", "oracle"))
+    fig = _lines(rows, "labels", "Bekannte Labels je Gebietstyp", ("gat", "gcn", "mlp", "oracle"))
     fig.update_xaxes(type="log", tickvals=[r["labels"] for r in rows], ticktext=[str(r["labels"]) for r in rows])
     return fig
 
@@ -139,7 +139,7 @@ def build_wrong(rows):
 
 
 def build_ablation(res):
-    names = ["MLP", "GCN", "GAT ohne<br>Aufmerksamkeit", "GCN mit bekannter<br>Zuverlässigkeit", "GAT"]
+    names = ["MLP", "GCN", "GAT ohne<br>Attention", "GCN mit bekannter<br>Zuverlässigkeit", "GAT"]
     keys = ["mlp", "gcn", "uniform", "oracle", "gat"]
     colors = [REF_COLOR, LINE_COLOR, "#c7c7c7", TEAL, PURPLE]
     fig = go.Figure(go.Bar(x=names, y=[100 * res[k] for k in keys], error_y=dict(type="data", array=[100 * res[k + "_se"] for k in keys]), marker_color=colors, text=[f"{100 * res[k]:.0f} %" for k in keys],

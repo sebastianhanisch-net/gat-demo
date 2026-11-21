@@ -1,4 +1,4 @@
-"""Unabhängige Orakel für das GAT: Schleifen-Referenz der Aufmerksamkeitsschichten (zwei Schichten, mehrere Köpfe, isolierte Knoten), Permutations-Äquivarianz, Verlust und alle sechs Gradientengruppen gegen
+"""Unabhängige Orakel für das GAT: Schleifen-Referenz der Attention-Schichten (zwei Schichten, mehrere Köpfe, isolierte Knoten), Permutations-Äquivarianz, Verlust und alle sechs Gradientengruppen gegen
 zentrale Differenzen auf Zufallsinstanzen, Schleifenreferenzen für Orakel-Matrix, Gewichtsanteil und Rangfolge-Maß, und die Ansicht eines Kunden ohne Nachbarn (bei vielen falschen Kanten möglich)."""
 
 from types import SimpleNamespace

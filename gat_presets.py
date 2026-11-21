@@ -43,11 +43,11 @@ def _p(**kw):
 
 PRESETS = {
     "Standardfall": _p(),
-    "Nur 5 Etiketten je Gebietstyp": _p(labels=5, seed=8),
+    "Nur 5 Labels je Gebietstyp": _p(labels=5, seed=8),
     "Alle Kunden zuverlässig": _p(unreliable=0.0),
     "Viele unzuverlässige (80 %)": _p(unreliable=0.8, seed=8),
     "Falsche Kanten": _p(unreliable=0.0, extra=0.0, wrong=0.6),
-    "40 Etiketten, 300 Kunden": _p(labels=40, n=300, seed=1),
+    "40 Labels, 300 Kunden": _p(labels=40, n=300, seed=1),
 }
 
 
@@ -102,10 +102,10 @@ def randomize_seed():
 
 
 PRESET_HELP = {
-    "Standardfall": "Ein Einzelgebiet (200 Kunden, 104 davon unzuverlässig, 20 Etiketten je Typ): GAT 88,6 %, GCN 82,9 %, dieselbe Architektur ohne gelernte Aufmerksamkeit 80,7 %, MLP 49,3 %; ein GCN mit bekannter Zuverlässigkeit 78,6 %. Die Experimente unten mitteln über acht Gebiete.",
-    "Nur 5 Etiketten je Gebietstyp": "Ein Einzelgebiet mit 15 bekannten Kunden: GAT 55,7 %, GCN 50,3 %, MLP 49,7 % (Raten: 35,7 %). Mit so wenigen Etiketten ist der Vorsprung klein und unsicher (Experiment 1).",
-    "Alle Kunden zuverlässig": "Kein unzuverlässiger Kunde: GAT und GCN liegen mit 97,1 % gleichauf (ohne Aufmerksamkeit 96,4 %, MLP 85,7 %) - die Aufmerksamkeit bringt hier nichts.",
-    "Viele unzuverlässige (80 %)": "157 von 200 Kunden unzuverlässig: GAT 87,9 %, GCN 80,7 %, ohne Aufmerksamkeit 79,3 %, MLP 38,6 % (Raten: 36,4 %). Ein Einzelgebiet.",
-    "Falsche Kanten": "60 % der Kanten zufällig ersetzt (Homophilie 57,9 %), keine unzuverlässigen Kunden: GAT 76,4 % liegt hinter dem GCN (82,9 %), und beide hinter dem MLP ohne Nachbarn (85,7 %). Aufmerksamkeit schützt nicht vor falschen Kanten.",
-    "40 Etiketten, 300 Kunden": "Ein Einzelgebiet mit 300 Kunden und 40 Etiketten je Typ: GAT 87,8 %, GCN 77,8 %, ohne Aufmerksamkeit 82,8 %; das GCN mit bekannter Zuverlässigkeit erreicht ebenfalls 87,8 %.",
+    "Standardfall": "Ein Einzelgebiet (200 Kunden, 104 davon unzuverlässig, 20 Labels je Typ): GAT 88,6 %, GCN 82,9 %, dieselbe Architektur ohne gelernte Attention 80,7 %, MLP 49,3 %; ein GCN mit bekannter Zuverlässigkeit 78,6 %. Die Experimente unten mitteln über acht Gebiete.",
+    "Nur 5 Labels je Gebietstyp": "Ein Einzelgebiet mit 15 bekannten Kunden: GAT 55,7 %, GCN 50,3 %, MLP 49,7 % (Raten: 35,7 %). Mit so wenigen Labels ist der Vorsprung klein und unsicher (Experiment 1).",
+    "Alle Kunden zuverlässig": "Kein unzuverlässiger Kunde: GAT und GCN liegen mit 97,1 % gleichauf (ohne Attention 96,4 %, MLP 85,7 %) - die Attention bringt hier nichts.",
+    "Viele unzuverlässige (80 %)": "157 von 200 Kunden unzuverlässig: GAT 87,9 %, GCN 80,7 %, ohne Attention 79,3 %, MLP 38,6 % (Raten: 36,4 %). Ein Einzelgebiet.",
+    "Falsche Kanten": "60 % der Kanten zufällig ersetzt (Homophilie 57,9 %), keine unzuverlässigen Kunden: GAT 76,4 % liegt hinter dem GCN (82,9 %), und beide hinter dem MLP ohne Nachbarn (85,7 %). Attention schützt nicht vor falschen Kanten.",
+    "40 Labels, 300 Kunden": "Ein Einzelgebiet mit 300 Kunden und 40 Labels je Typ: GAT 87,8 %, GCN 77,8 %, ohne Attention 82,8 %; das GCN mit bekannter Zuverlässigkeit erreicht ebenfalls 87,8 %.",
 }

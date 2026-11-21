@@ -97,7 +97,7 @@ def test_labels_experiment_runs_on_demand(monkeypatch):
     at = _run()
     next(b for b in at.button if b.key == "labels_start").click().run()
     _ok(at)
-    assert at.session_state["labels_on"] and any("GAT minus GCN - 5 Etiketten" in w.value for w in at.warning)
+    assert at.session_state["labels_on"] and any("GAT minus GCN - 5 Labels" in w.value for w in at.warning)
 
 
 def test_unreliable_experiment_runs_on_demand(monkeypatch):
@@ -115,7 +115,7 @@ def test_wrong_experiment_runs_on_demand(monkeypatch):
     at = _run()
     next(b for b in at.button if b.key == "wrong_start").click().run()
     _ok(at)
-    assert at.session_state["wrong_on"] and any("Die Aufmerksamkeit schützt nicht vor falschen Kanten" in w.value for w in at.warning)
+    assert at.session_state["wrong_on"] and any("Die Attention schützt nicht vor falschen Kanten" in w.value for w in at.warning)
 
 
 def test_ablation_experiment_runs_on_demand(monkeypatch):
@@ -123,7 +123,7 @@ def test_ablation_experiment_runs_on_demand(monkeypatch):
     at = _run()
     next(b for b in at.button if b.key == "ablation_start").click().run()
     _ok(at)
-    assert at.session_state["ablation_on"] and any("dieselbe Architektur ohne gelernte Aufmerksamkeit" in w.value for w in at.warning)
+    assert at.session_state["ablation_on"] and any("dieselbe Architektur ohne gelernte Attention" in w.value for w in at.warning)
 
 
 def test_footer_and_grenzen_are_present_and_no_unresolved_f_strings():

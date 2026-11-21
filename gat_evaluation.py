@@ -1,4 +1,4 @@
-"""Auswertung: GAT gegen GCN und MLP auf einem Liefergebiets-Graphen mit unzuverlässigen Kunden und drei Experimente (Zahl der Etiketten, Anteil unzuverlässiger Kunden, falsche Kanten)."""
+"""Auswertung: GAT gegen GCN und MLP auf einem Liefergebiets-Graphen mit unzuverlässigen Kunden und drei Experimente (Zahl der Labels, Anteil unzuverlässiger Kunden, falsche Kanten)."""
 
 from dataclasses import dataclass
 from functools import lru_cache
@@ -36,14 +36,14 @@ class Analysis:
     gat: A.Model
     gcn: A.Model
     mlp: A.Model
-    uniform: A.Model        # GAT ohne gelernte Aufmerksamkeit (Ablation)
+    uniform: A.Model        # GAT ohne gelernte Attention (Ablation)
     oracle: A.Model         # GCN mit bekannter Zuverlässigkeit (Referenz)
     pred_gat: np.ndarray
     pred_gcn: np.ndarray
     pred_mlp: np.ndarray
     pred_uniform: np.ndarray
     pred_oracle: np.ndarray
-    alphas: list            # Aufmerksamkeit der ersten GAT-Schicht je Kopf (n x n)
+    alphas: list            # Attention der ersten GAT-Schicht je Kopf (n x n)
     t_scores: np.ndarray    # Ziel-Bewertungen der ersten Schicht (n, Köpfe)
 
     def acc(self, pred):
@@ -136,7 +136,7 @@ def _with(base, **kw):
     return Settings(**d)
 
 
-# --- Experiment 1: Zahl der bekannten Etiketten -------------------------------------------------------------------------------------------------
+# --- Experiment 1: Zahl der bekannten Labels -------------------------------------------------------------------------------------------------
 
 
 def labels_experiment(levels=None, seeds=None, base=None):
@@ -171,11 +171,11 @@ def wrong_experiment(levels=None, seeds=None, base=None):
     return rows
 
 
-# --- Experiment 4: Ablation und Blick in die Aufmerksamkeit ---------------------------------------------------------------------------------------
+# --- Experiment 4: Ablation und Blick in die Attention ---------------------------------------------------------------------------------------
 
 
 def ablation_experiment(seeds=None, base=None):
-    """Dieselbe Architektur mit und ohne gelernte Aufmerksamkeit (Bewertungsvektoren auf 0 gehalten), GCN, MLP und das Orakel; dazu, wie viel Gewicht die Aufmerksamkeit auf unzuverlässige Nachbarn legt (vor und nach dem Training,
+    """Dieselbe Architektur mit und ohne gelernte Attention (Bewertungsvektoren auf 0 gehalten), GCN, MLP und das Orakel; dazu, wie viel Gewicht die Attention auf unzuverlässige Nachbarn legt (vor und nach dem Training,
     je Kopf) und ob die Nachbar-Rangfolge vom fragenden Knoten unabhängig ist."""
     seeds = C.EXP_SEEDS if seeds is None else seeds
     base = Settings() if base is None else base
