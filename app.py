@@ -1,7 +1,7 @@
 """GAT - Graph Attention Network - Attention auf Nachbarn - interaktive Konzept-Demo
 Sebastian Hanisch - Operations Research und Machine Learning
 
-Zweites Stück der Graph-Neural-Network-Linie der "Konzepte"-Reihe (Nachfolger von gcn-demo): dasselbe Liefergebiet, aber ein Teil der Kunden ist unzuverlässig. Ein GCN mittelt alle Nachbarn gleich; GAT lernt Gewichte.
+Zweites Stück der Graph-Neural-Network-Linie der "Konzepte"-Reihe (Nachfolger von gcn-demo): dasselbe Liefergebiet, aber ein Teil der Kunden ist unzuverlässig. Ein GCN gewichtet die Nachbarn nur nach ihrer Zahl, nicht nach ihrem Inhalt; GAT lernt Gewichte.
 
 Lauffähig mit: streamlit run app.py
 """
@@ -75,8 +75,8 @@ with st.expander("So funktioniert ein GAT", expanded=True):
 1. **Bewertung.** Für Kunde $i$ und jeden Nachbarn $j$ (und $i$ selbst): $e_{ij} = \\mathrm{LeakyReLU}(a_{\\text{Empfänger}}\\cdot Wh_i + a_{\\text{Sender}}\\cdot Wh_j)$.
 2. **Attention.** $\\alpha_{ij} = \\mathrm{softmax}_j(e_{ij})$ - die Gewichte eines Kunden summieren sich zu 1. Ein GCN würde stattdessen $1/\\sqrt{(d_i+1)(d_j+1)}$ nehmen.
 3. **Schicht.** $h_i = \\sum_j \\alpha_{ij}\\,Wh_j$, mit vier **Köpfen** (je ein eigenes $W$ und eigene Bewertung), nebeneinandergelegt; darauf eine zweite Schicht mit einem Kopf.
-4. **Statisch.** Weil die Bewertung eine **Summe** aus einem Empfänger- und einem Senderanteil ist, ordnet jeder Kunde seine Nachbarn in derselben Reihenfolge wie jeder andere - die Reihenfolge hängt nur vom Nachbarn ab
-   (unten gemessen). GAT kann also "diesen Nachbarn mag jeder mehr", aber nicht "diesen Nachbarn passe ich".
+4. **Statisch.** Weil die Bewertung eine **Summe** aus einem Empfänger- und einem Senderanteil ist, hängt in jedem einzelnen Kopf die Rangfolge der Nachbarn nur vom Nachbarn ab, nicht vom fragenden Kunden (unten gemessen;
+   für das Mittel über die vier Köpfe gilt das nicht unbedingt). Ein Kopf kann also "diesen Nachbarn mag jeder mehr", aber nicht "dieser Nachbar passt zu mir".
 5. **Vergleiche.** GCN und MLP wie im Vorgänger; dazu dieselbe Architektur **ohne gelernte Attention** (alle Nachbarn gleich) und ein **GCN mit bekannter Zuverlässigkeit**, das unzuverlässige Nachbarn von Hand herunterwichtet.
         """
     )
@@ -145,10 +145,13 @@ m4.metric("MLP (ohne Nachbarn)", pct(a.acc_mlp, 1), help="Dasselbe Netz ohne Nac
 st.plotly_chart(build_curves(a, epoch), width="stretch", key="curves_chart")
 diff = a.acc_gat - a.acc_gcn
 if diff > 0.03:
-    st.success(f"✅ GAT liegt vorn: {pct(a.acc_gat, 1)} gegen {pct(a.acc_gcn, 1)} beim GCN. Dieselbe Architektur ohne gelernte Attention erreicht {pct(a.acc_uniform, 1)} - der Vorsprung kommt also von der Attention, nicht von den "
-               "zusätzlichen Köpfen. (Ein Einzelgebiet: die Experimente unten mitteln über acht Gebiete.)")
+    if a.acc_gat - a.acc_uniform > 0.03:
+        source = f"Dieselbe Architektur ohne gelernte Attention erreicht {pct(a.acc_uniform, 1)} - der Vorsprung kommt also von der Attention, nicht von den zusätzlichen Köpfen."
+    else:
+        source = f"Dieselbe Architektur ohne gelernte Attention erreicht aber {pct(a.acc_uniform, 1)} - hier lässt sich der Vorsprung nicht der Attention zuschreiben."
+    st.success(f"✅ GAT liegt vorn: {pct(a.acc_gat, 1)} gegen {pct(a.acc_gcn, 1)} beim GCN. {source} (Ein Einzelgebiet: die Experimente unten mitteln über acht Gebiete.)")
 elif diff < -0.03:
-    st.warning(f"⚠️ GAT liegt hinten: {pct(a.acc_gat, 1)} gegen {pct(a.acc_gcn, 1)} beim GCN. Attention kostet zusätzliche Parameter, die aus {int(a.train_mask.sum())} bekannten Labels gelernt werden müssen.")
+    st.warning(f"⚠️ GAT liegt hinten: {pct(a.acc_gat, 1)} gegen {pct(a.acc_gcn, 1)} beim GCN. Mögliche Ursache (hier nicht gemessen): die Attention hat zusätzliche Parameter, die aus {int(a.train_mask.sum())} bekannten Labels gelernt werden müssen.")
 else:
     st.info(f"Kein klarer Unterschied: GAT {pct(a.acc_gat, 1)}, GCN {pct(a.acc_gcn, 1)} (GAT ohne Attention {pct(a.acc_uniform, 1)}).")
 st.caption(f"Zum Vergleich: GCN mit **bekannter** Zuverlässigkeit (unzuverlässige Nachbarn von Hand auf ein Fünftel heruntergewichtet): {pct(a.acc_oracle, 1)}. Raten (häufigster Typ): {pct(a.majority_rate(), 1)}.")
@@ -240,7 +243,7 @@ if st.session_state.get("wrong_on"):
     rl = rows_w[-1]
     st.warning(
         f"**Befund:** GAT minus GCN - {parts}. Die Attention schützt nicht vor falschen Kanten: bei {pct(rl['homophily'])} Homophilie liegt GAT mit {pct(rl['gat'], 1)} um {de(abs(100 * rl['diff']), 1)} Punkte unter dem GCN ({pct(rl['gcn'], 1)}). "
-        "Grund: die Bewertung ist eine Summe (statische Attention) - sie kann einen Nachbarn nicht danach beurteilen, ob er zum fragenden Kunden passt. Das behebt GATv2 im nächsten Stück."
+        "Woran das liegt, ist nicht geklärt: die Bewertung ist eine Summe (statische Attention), ob das die Ursache ist, wurde nicht gemessen. Auch GATv2 (nächstes Stück) behebt den Rückstand im Liefergebiet nicht."
     )
 
 st.markdown("---")
@@ -255,12 +258,21 @@ if st.button("Ablation durchrechnen", key="ablation_start"):
 if st.session_state.get("ablation_on"):
     res_a = _ablation(C.EXP_SEEDS, Settings(settings.n, settings.classes, settings.labels, settings.neighbors, settings.noise, settings.unreliable, settings.extra, settings.wrong, 0))
     st.plotly_chart(build_ablation(res_a), width="stretch", key="ablation_chart")
+    helps = res_a["gat_minus_uniform"] > 2 * res_a["gat_minus_uniform_se"]
+    if res_a["share_unreliable"] == 0:
+        look = "In dieser Einstellung gibt es keine unzuverlässigen Nachbarn, auf die sie Gewicht legen könnte. "
+    else:
+        more = res_a["mass_trained"] > res_a["share_unreliable"]
+        look = (
+            f"Die gelernte Attention legt im Mittel **{pct(res_a['mass_trained'])}** ihres Nachbargewichts auf unzuverlässige Nachbarn (Anteil unter den Nachbarn: {pct(res_a['share_unreliable'])}; bei der Anfangsbelegung {pct(res_a['mass_init'])}) - "
+            f"sie {'blendet sie also nicht aus' if more else 'gibt ihnen also weniger Gewicht, als ihrem Anteil entspricht'}; die Köpfe unterscheiden sich um im Mittel {de(100 * res_a['head_spread'], 0)} Punkte. "
+            + ("Warum sie trotzdem hilft, wurde nicht bis zur Ursache verfolgt: Attention ist hier keine einfache Erklärung. " if more and helps else "")
+        )
     st.warning(
         f"**Befund:** GAT {pct(res_a['gat'], 1)}, GCN {pct(res_a['gcn'], 1)}, dieselbe Architektur ohne gelernte Attention {pct(res_a['uniform'], 1)}; die Attention bringt {pts(res_a['gat_minus_uniform'], res_a['gat_minus_uniform_se'])} Punkte, "
         f"die zusätzlichen Köpfe allein {pts(res_a['uniform_minus_gcn'], res_a['uniform_minus_gcn_se'])}. Das von Hand gesetzte Herunterwichten unzuverlässiger Nachbarn erreicht {pct(res_a['oracle'], 1)}. "
-        f"Die gelernte Attention legt im Mittel **{pct(res_a['mass_trained'])}** ihres Nachbargewichts auf unzuverlässige Nachbarn (Anteil unter den Nachbarn: {pct(res_a['share_unreliable'])}; bei der Anfangsbelegung {pct(res_a['mass_init'])}) - "
-        f"sie blendet sie also nicht aus; die Köpfe unterscheiden sich um im Mittel {de(100 * res_a['head_spread'], 0)} Punkte. Warum sie trotzdem hilft, wurde nicht bis zur Ursache verfolgt: Attention ist hier keine einfache Erklärung. "
-        f"Die Rangfolge der Nachbarn stimmt in {pct(res_a['ranking'])} der Nachbarpaare mit der Rangfolge der Senderbewertung überein - sie hängt nie vom fragenden Kunden ab."
+        f"{look}"
+        f"Die Rangfolge der Nachbarn stimmt je Kopf in {pct(res_a['ranking'])} der Nachbarpaare mit der Rangfolge der Senderbewertung überein - in einem Kopf hängt sie nicht vom fragenden Kunden ab."
     )
 
 st.markdown("---")
@@ -273,9 +285,9 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Genug Labels, um die Attention zu lernen** | Mit wenigen Labels ist der Vorsprung unscharf (Experiment 1); GAT hat mehr Parameter als GCN. | – |
-| **Nachbarn unterscheiden sich in ihrem Wert unabhängig vom Fragenden** | Statische Attention kann nicht beurteilen, ob ein Nachbar zum fragenden Kunden passt; bei falschen Kanten fällt GAT hinter das GCN. | GATv2 (nächstes Stück) |
+| **Nachbarn unterscheiden sich in ihrem Wert unabhängig vom Fragenden** | Statische Attention ordnet die Nachbarn je Kopf unabhängig vom fragenden Kunden. Bei falschen Kanten fällt GAT hinter das GCN; ob das daran liegt, ist nicht geklärt. | GATv2 (nächstes Stück; behebt den Rückstand im Liefergebiet nicht) |
 | **Attention zeigt, was das Netz wichtig findet** | Hier legt sie im Mittel mehr Gewicht auf die unzuverlässigen Nachbarn und hilft trotzdem; Gewichte sind keine gesicherte Erklärung. | – |
-| **Der ganze Graph ist beim Training bekannt** | GAT ist wie GCN transduktiv trainiert; neue Kunden oder sehr große Graphen brauchen Stichproben der Nachbarschaft. Hier nicht gemessen. | GraphSAGE |
+| **Der ganze Graph ist beim Training bekannt** | Hier ist GAT wie GCN transduktiv trainiert und nicht an neuen Kunden gemessen; sehr große Graphen brauchen Stichproben der Nachbarschaft. | GraphSAGE |
 | **Erzeugte Daten, acht Gebiete je Messpunkt** | Vier Merkmale, ein Kennzeichen, Voronoi-Zonen: die Zahlen gelten für dieses Vehikel; die Standardfehler sind groß. | – |
 """
 )
@@ -290,7 +302,7 @@ with st.expander("📐 Mathematische Formulierung"):
 $e^{(k)}_{ij} = \mathrm{LeakyReLU}_{0{,}2}\big(a^{\text{E}}_k \cdot Wh^{(k)}_i + a^{\text{S}}_k \cdot Wh^{(k)}_j\big)$ für $j \in \mathcal N(i) \cup \{i\}$, $\alpha^{(k)}_{ij} = \exp(e^{(k)}_{ij}) / \sum_{l} \exp(e^{(k)}_{il})$,
 $h'^{(k)}_i = \sum_j \alpha^{(k)}_{ij} Wh^{(k)}_j$; Ausgabe: alle $h'^{(k)}$ nebeneinander (Schicht 1: $K = 4$, $f = 8$, danach ReLU; Schicht 2: $K = 1$, $f$ = Zahl der Klassen).
 
-**Statische Attention.** $e_{ij}$ ist monoton in $t_j = a^{\text{S}} \cdot Wh_j$ (LeakyReLU ist monoton, der Empfängeranteil $s_i$ ist für alle $j$ derselbe): die Rangfolge der Nachbarn von $i$ nach $\alpha_{ij}$ ist für jedes $i$ die Rangfolge nach $t_j$.
+**Statische Attention.** $e_{ij}$ ist monoton in $t_j = a^{\text{S}} \cdot Wh_j$ (LeakyReLU ist monoton, der Empfängeranteil $s_i$ ist für alle $j$ derselbe): in jedem einzelnen Kopf ist die Rangfolge der Nachbarn von $i$ nach $\alpha_{ij}$ ist für jedes $i$ die Rangfolge nach $t_j$.
 
 **Verlust.** Kreuzentropie auf den bekannten Kunden plus Gewichtszerfall $\tfrac{\lambda}{2}(\lVert W^{(1)}\rVert^2 + \lVert W^{(2)}\rVert^2)$, $\lambda = 5 \cdot 10^{-4}$; Adam (0,01), 200 Epochen.
 

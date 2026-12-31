@@ -47,6 +47,21 @@ def test_wrong_edges_preset_shows_gat_behind():
     assert any("GAT liegt hinten" in w.value for w in at.warning)
 
 
+def test_success_message_does_not_credit_attention_when_the_ablation_is_ahead():
+    """Gegenbeispiel aus der Aussagenprüfung: GAT liegt vor dem GCN, aber hinter derselben Architektur ohne gelernte Attention."""
+    at = _run(unrel_slider=0.2, wrong_slider=0.3, labels_slider=20, seed_input=5)
+    _ok(at)
+    msg = next(s.value for s in at.success if "GAT liegt vorn" in s.value)
+    assert "kommt also von der Attention" not in msg
+    assert "lässt sich der Vorsprung nicht der Attention zuschreiben" in msg
+
+
+def test_success_message_credits_attention_only_in_the_standard_case_where_the_ablation_is_behind():
+    at = _run()
+    _ok(at)
+    assert any("kommt also von der Attention" in s.value for s in at.success)
+
+
 def test_all_map_views_and_epoch_slider_run():
     at = _run()
     for view in ("Vorhersage des GCN", "Wahrer Gebietstyp", "Vorhersage des GAT"):
@@ -124,6 +139,16 @@ def test_ablation_experiment_runs_on_demand(monkeypatch):
     next(b for b in at.button if b.key == "ablation_start").click().run()
     _ok(at)
     assert at.session_state["ablation_on"] and any("dieselbe Architektur ohne gelernte Attention" in w.value for w in at.warning)
+
+
+def test_ablation_text_without_unreliable_customers_makes_no_claim_about_them(monkeypatch):
+    monkeypatch.setattr(C, "EXP_SEEDS", (0, 1))
+    at = _run(unrel_slider=0.0, wrong_slider=0.6)
+    next(b for b in at.button if b.key == "ablation_start").click().run()
+    _ok(at)
+    text = next(w.value for w in at.warning if "dieselbe Architektur ohne gelernte Attention" in w.value)
+    assert "blendet sie also nicht aus" not in text and "trotzdem hilft" not in text
+    assert "keine unzuverlässigen Nachbarn" in text
 
 
 def test_footer_and_grenzen_are_present_and_no_unresolved_f_strings():

@@ -6,7 +6,7 @@ Zweites Stück der **Graph-Neural-Network-Linie** der "Konzepte"-Reihe im Portfo
 [gcn-demo](https://sebastianhanisch-gcn-demo.streamlit.app/) (GCN → GraphSAGE, GAT → GATv2, GIN → Graph Transformer; GraphSAGE, GATv2, GIN und Graph Transformer sind inzwischen gebaut).
 
 Vehikel **D "Liefergebiete"** wie im Vorgänger (Kunden in räumlichen Gebietstypen, vier verrauschte Merkmale, Graph der nächsten Nachbarn, wenige bekannte Labels), **erweitert um unzuverlässige Kunden**: ein Anteil der Kunden hat
-lückenhafte Telematik – ihre Merkmale sind zusätzlich stark verrauscht, und ein fünftes Merkmal ("Meldeausfall") zeigt es an. Ein GCN mittelt alle Nachbarn gleich, auch die unzuverlässigen. Ein **Graph Attention Network**
+lückenhafte Telematik – ihre Merkmale sind zusätzlich stark verrauscht, und ein fünftes Merkmal ("Meldeausfall") zeigt es an. Ein GCN gewichtet die Nachbarn nur nach ihrer Zahl, nicht nach ihrem Inhalt, auch die unzuverlässigen. Ein **Graph Attention Network**
 (Veličković et al. 2018) lernt für jeden Nachbarn ein Gewicht aus den Merkmalen. Alle Daten sind erzeugt, das Netz ist von Grund auf in numpy geschrieben (Vorwärts- und Rückwärtsrechnung von Hand).
 
 **Bezug zu OR:** Datenqualität ist ein Alltagsproblem der Planung – eine unzuverlässige Telematikmeldung verfälscht, was in Prognose und Tourenplanung als Eingabe ankommt.
@@ -14,9 +14,10 @@ lückenhafte Telematik – ihre Merkmale sind zusätzlich stark verrauscht, und 
 ## Warum dieses Problem – und was sich gegenüber dem Plan geändert hat
 
 Der Plan der Linie sah für GAT die Kante "behebt die Schwäche des GCN, alle Nachbarn gleich zu behandeln, also auch falsche Nachbarn" vor. Die **Vorab-Messung** hat das **widerlegt**: bei zufällig ersetzten Kanten liegt GAT
-**hinter** dem GCN, und die gelernte Attention legt bei unzuverlässigen Nachbarn im Mittel **mehr** Gewicht auf sie, nicht weniger. Was sich bestätigt hat: dieselbe Architektur mit gelernter Attention ist deutlich besser
-als ohne, aber nur mit genug Labels und nicht gleichmäßig. Das Stück misst deshalb, **wann und wie viel** Attention bringt – und was sie nicht tut. Der Grund für den Misserfolg bei falschen Kanten ist bekannt und
-hier messbar: GATs Bewertung ist eine **Summe** aus Empfänger- und Senderanteil ("statische Attention"), die Rangfolge der Nachbarn hängt nur vom Nachbarn ab, nie vom fragenden Kunden. Das behebt GATv2 (nächstes Stück).
+**hinter** dem GCN, und die gelernte Attention legt bei unzuverlässigen Nachbarn im Mittel **mehr** Gewicht auf sie, nicht weniger. Was sich bestätigt hat: dieselbe Architektur mit gelernter Attention ist im Standardgebiet
+deutlich besser als ohne, bei falschen Kanten dagegen nicht. Das Stück misst deshalb, **wann und wie viel** Attention bringt – und was sie nicht tut. Woran der Rückstand bei falschen Kanten liegt, ist nicht geklärt.
+GATs Bewertung ist eine **Summe** aus Empfänger- und Senderanteil ("statische Attention"): in jedem einzelnen Kopf hängt die Rangfolge der Nachbarn nur vom Nachbarn ab (das Mittel über die vier Köpfe nicht unbedingt).
+Auch GATv2 (nächstes Stück) behebt den Rückstand im Liefergebiet nicht.
 
 ## Modell
 
@@ -42,24 +43,24 @@ hier messbar: GATs Bewertung ist eine **Summe** aus Empfänger- und Senderanteil
 |---|---|---|
 | Standardgebiet (200 Kunden, 104 unzuverlässig, 20 Labels je Typ, Seed 7) | Ein Einzelgebiet: GAT 88,6 %, GCN 82,9 %, GAT ohne Attention 80,7 %, MLP 49,3 %, GCN mit bekannter Zuverlässigkeit 78,6 %. | `test_preset_standard` |
 | **Was bringt die Attention?** (Ablation, 8 Gebiete) | GAT 86,6 %, GCN 76,9 %, dieselbe Architektur ohne gelernte Attention 77,2 %, MLP 50,2 %. Die Attention bringt **+9,4 ± 1,8 Punkte** gegen die Architektur ohne sie, die zusätzlichen Köpfe allein **+0,4 ± 0,8**: der Vorsprung kommt von der Attention, nicht von der Kapazität. | `test_ablation_experiment` |
-| **Wie viele Labels?** (GAT minus GCN, gepaart, 8 Gebiete) | 5 Labels je Typ: +6,8 ± 3,9 Punkte (GAT gewinnt in 5 von 8); 10: +3,4 ± 2,6 (6); 20: **+9,7 ± 2,3** (8); 40: +3,7 ± 3,4 (6). In allen vier Stufen nicht schlechter, aber nur bei 20 deutlich über dem zweifachen Standardfehler; **nicht gleichmäßig größer** mit mehr Labels. | `test_labels_experiment` |
+| **Wie viele Labels?** (GAT minus GCN, gepaart, 8 Gebiete) | 5 Labels je Typ: +6,8 ± 3,9 Punkte (GAT gewinnt in 5 von 8); 10: +3,4 ± 2,6 (6); 20: **+9,7 ± 2,3** (8); 40: +2,6 ± 3,6 (5; je nach Rechenplattform leicht abweichend). In allen vier Stufen nicht schlechter, aber nur bei 20 deutlich über dem zweifachen Standardfehler; **nicht gleichmäßig größer** mit mehr Labels. | `test_labels_experiment` |
 | Wie viele unzuverlässige Kunden? (20 Labels) | Ohne unzuverlässige Kunden: −1,3 ± 1,5 (GAT 93,0 % gegen GCN 94,3 %) – die Attention bringt nichts. 20 %: +2,5 ± 3,2; 40 %: +1,6 ± 2,9; **60 %: +8,0 ± 2,1** (GAT gewinnt in 7 von 8); 80 %: +2,9 ± 2,9. Die Werte schwanken stärker als eine glatte Kurve; der Verlauf ist nur grob belastbar. | `test_unreliable_experiment`, `test_preset_all_reliable` |
 | **Tut die Attention, was man erwartet?** (Ablation) | **Nein:** im Mittel legt sie **74 %** ihres Nachbargewichts auf unzuverlässige Nachbarn (Anteil unter den Nachbarn: 51 %; bei der Anfangsbelegung vor dem Training 60 %) – sie blendet sie nicht aus, sie bevorzugt sie. Die vier Köpfe unterscheiden sich im Mittel um 16 Punkte. Ein von Hand gesetztes Herunterwichten (Orakel) erreicht nur 78,9 %, GAT 86,6 %. **Warum** GAT trotzdem hilft, wurde nicht bis zur Ursache verfolgt: Attention ist hier keine einfache Erklärung. | `test_ablation_experiment` |
-| Ist die Nachbar-Rangfolge vom Fragenden abhängig? | Nein: in **100 %** der Nachbarpaare stimmt die Rangfolge nach Attention mit der Rangfolge nach Senderbewertung überein (in allen Experimenten). GAT kann "diesen Nachbarn mag jeder mehr", aber nicht "dieser Nachbar passt zu mir". | `test_neighbor_ranking_is_static_for_gat_and_a_dynamic_score_would_break_it`, alle Experimente |
+| Ist die Nachbar-Rangfolge vom Fragenden abhängig? | Nein, je Kopf: in **100 %** der Nachbarpaare stimmt die Rangfolge nach Attention mit der Rangfolge nach Senderbewertung überein (in allen Experimenten). GAT kann "diesen Nachbarn mag jeder mehr", aber nicht "dieser Nachbar passt zu mir". | `test_neighbor_ranking_is_static_for_gat_and_a_dynamic_score_would_break_it`, alle Experimente |
 | **Falsche Kanten?** (keine unzuverlässigen Kunden, 20 Labels) | GAT minus GCN: 0 %: −1,3 ± 1,5; 20 %: −1,0 ± 0,6 (Homophilie 81 %); 40 %: −1,6 ± 1,0 (70 %); **60 %: −8,6 ± 2,4** (59 %, GAT gewinnt in 1 von 8). Preset (Homophilie 57,9 %): GAT 76,4 %, GCN 82,9 %, **MLP ohne Nachbarn 85,7 %**. Die Attention schützt nicht vor falschen Kanten. | `test_wrong_edges_experiment`, `test_preset_wrong_edges` |
 | Wenige Labels im Einzelgebiet | 15 bekannte Kunden (Preset, Seed 8): GAT 55,7 %, GCN 50,3 %, MLP 49,7 % (Raten 35,7 %) – Vorsprung klein und unsicher. | `test_preset_five_labels` |
 | Viele unzuverlässige im Einzelgebiet | 157 von 200 Kunden (Preset, Seed 8): GAT 87,9 %, GCN 80,7 %, ohne Attention 79,3 %, MLP 38,6 % (Raten 36,4 %). Mit 40 Labels und 300 Kunden (Preset, Seed 1): GAT 87,8 %, GCN 77,8 %, ohne Attention 82,8 %, Orakel 87,8 %. | `test_preset_many_unreliable`, `test_preset_forty_labels` |
 
-Die Presets sind **Einzelgebiete** (Seeds so gewählt, dass die Klassen nicht stark ungleich groß sind; bei den meisten liegt der GAT-Vorsprung nahe dem Median über zwölf Gebiete, nicht aber bei "40 Labels, 300 Kunden" - dort gibt es keine Mehr-Seed-Messung); die Mehr-Seed-Zeilen sind die belastbaren Aussagen.
+Die Presets sind **Einzelgebiete** (Seeds so gewählt, dass die Klassen nicht stark ungleich groß sind; bei den meisten liegt der GAT-Vorsprung nahe dem Median über zwölf Gebiete; für "40 Labels, 300 Kunden" gibt es keine Mehr-Seed-Messung); die Mehr-Seed-Zeilen sind die belastbaren Aussagen.
 
 ## Ehrliche Grenzen
 
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Genug Labels, um die Attention zu lernen** | Mit wenigen Labels ist der Vorsprung unscharf; GAT hat mehr Parameter als GCN. | – |
-| **Nachbarn unterscheiden sich in ihrem Wert unabhängig vom Fragenden** | Statische Attention kann nicht beurteilen, ob ein Nachbar zum fragenden Kunden passt; bei falschen Kanten fällt GAT hinter das GCN (gemessen). | GATv2 (nächstes Stück) |
+| **Nachbarn unterscheiden sich in ihrem Wert unabhängig vom Fragenden** | Statische Attention ordnet die Nachbarn je Kopf unabhängig vom fragenden Kunden. Bei falschen Kanten fällt GAT hinter das GCN (gemessen); ob das daran liegt, ist nicht geklärt. | GATv2 (nächstes Stück; behebt den Rückstand im Liefergebiet nicht) |
 | **Attention zeigt, was das Netz wichtig findet** | Hier legt sie im Mittel mehr Gewicht auf unzuverlässige Nachbarn und hilft trotzdem; Attention-Gewichte sind keine gesicherte Erklärung. | – |
-| **Der ganze Graph ist beim Training bekannt** | Wie GCN transduktiv trainiert; neue Kunden oder sehr große Graphen brauchen Stichproben der Nachbarschaft. Hier nicht gemessen. | GraphSAGE |
+| **Der ganze Graph ist beim Training bekannt** | Hier wie GCN transduktiv trainiert und nicht an neuen Kunden gemessen; sehr große Graphen brauchen Stichproben der Nachbarschaft. | GraphSAGE |
 | **Erzeugte Daten, acht Gebiete je Messpunkt** | Ein Vehikel mit vier Merkmalen plus Kennzeichen; Standardfehler groß; Verlauf über den Anteil unzuverlässiger Kunden nur grob belastbar; ReLU statt ELU, kein Dropout. | – |
 
 ## Tests

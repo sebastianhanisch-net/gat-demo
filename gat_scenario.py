@@ -1,6 +1,6 @@
 """Vehikel D "Liefergebiete" (wie gcn-demo) mit unzuverlässigen Kunden: n Kunden in einem 100 x 100 km großen Gebiet, räumlich zusammenhängende Gebietstypen (nächstes von K verdeckten Zentren), vier Merkmale je Kunde mit
 Mittelwerten je Gebietstyp; der Graph verbindet räumliche Nachbarn. Neu: ein Anteil der Kunden ist **unzuverlässig** (lückenhafte Telematik): ihre Merkmale sind zusätzlich stark verrauscht, und ein fünftes Merkmal
-("Meldeausfall") zeigt das an. Ein GCN mittelt alle Nachbarn gleich, auch die unzuverlässigen; Attention kann sie herunterwichten. Falsche Kanten wie in gcn-demo."""
+("Meldeausfall") zeigt das an. Ein GCN gewichtet die Nachbarn nur nach ihrer Zahl, auch die unzuverlässigen; Attention kann sie herunterwichten. Falsche Kanten wie in gcn-demo."""
 
 from dataclasses import dataclass
 

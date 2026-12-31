@@ -2,7 +2,7 @@
 
 GAT-Schicht mit K Köpfen: Wh = H W; Bewertung e_ij = LeakyReLU(a_quelle . Wh_i + a_ziel . Wh_j) für jede Kante (und die Schleife i-i); Attention alpha_ij = softmax_j e_ij über die Nachbarn von i;
 Ausgabe h_i = Summe_j alpha_ij Wh_j je Kopf, Köpfe nebeneinander gelegt. Zwei Schichten: 4 Köpfe x 8 Merkmale mit ReLU, dann ein Kopf mit den Klassen-Logits. Kein Dropout (feste Epochenzahl, nichts am Test abgestimmt).
-Die Bewertung ist eine SUMME aus einem Anteil des empfangenden und einem des sendenden Knotens: die Rangfolge der Nachbarn hängt nur vom Nachbarn ab, nie vom Knoten, der fragt ("statische Attention")."""
+Die Bewertung ist eine SUMME aus einem Anteil des empfangenden und einem des sendenden Knotens: in jedem Kopf hängt die Rangfolge der Nachbarn nur vom Nachbarn ab, nicht vom Knoten, der fragt ("statische Attention")."""
 
 from dataclasses import dataclass, field
 

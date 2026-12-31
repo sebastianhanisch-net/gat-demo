@@ -111,5 +111,10 @@ def test_ablation_experiment(ablation):
     assert 0.05 < r["head_spread"] < 0.35 and r["ranking"] == pytest.approx(1.0)
 
 
+def test_attention_is_not_better_than_the_ablation_on_wrong_edges():
+    r = E.ablation_experiment(base=E.Settings(unreliable=0.0, extra=0.0, labels=20, wrong=0.6))
+    assert r["gat"] < r["uniform"]                                                                                                                  # gemessen 69,9 gegen 76,4 %
+
+
 def test_constants_used_in_the_texts():
     assert C.HEADS == 4 and C.HEAD_DIM == 8 and C.HIDDEN_GCN == 16 and C.EPOCHS == 200 and C.LEAKY_SLOPE == pytest.approx(0.2) and C.EXP_SEEDS == tuple(range(8))
