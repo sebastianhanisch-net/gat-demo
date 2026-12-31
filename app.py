@@ -270,7 +270,7 @@ if st.session_state.get("ablation_on"):
         )
     st.warning(
         f"**Befund:** GAT {pct(res_a['gat'], 1)}, GCN {pct(res_a['gcn'], 1)}, dieselbe Architektur ohne gelernte Attention {pct(res_a['uniform'], 1)}; die Attention bringt {pts(res_a['gat_minus_uniform'], res_a['gat_minus_uniform_se'])} Punkte, "
-        f"die zusätzlichen Köpfe allein {pts(res_a['uniform_minus_gcn'], res_a['uniform_minus_gcn_se'])}. Das von Hand gesetzte Herunterwichten unzuverlässiger Nachbarn erreicht {pct(res_a['oracle'], 1)}. "
+        f"dieselbe Architektur ohne Attention liegt gegen das GCN (schmaler, andere Gewichtung nach den Graden) bei {pts(res_a['uniform_minus_gcn'], res_a['uniform_minus_gcn_se'])} Punkten. Das von Hand gesetzte Herunterwichten unzuverlässiger Nachbarn erreicht {pct(res_a['oracle'], 1)}. "
         f"{look}"
         f"Die Rangfolge der Nachbarn stimmt je Kopf in {pct(res_a['ranking'])} der Nachbarpaare mit der Rangfolge der Senderbewertung überein - in einem Kopf hängt sie nicht vom fragenden Kunden ab."
     )
@@ -302,7 +302,7 @@ with st.expander("📐 Mathematische Formulierung"):
 $e^{(k)}_{ij} = \mathrm{LeakyReLU}_{0{,}2}\big(a^{\text{E}}_k \cdot Wh^{(k)}_i + a^{\text{S}}_k \cdot Wh^{(k)}_j\big)$ für $j \in \mathcal N(i) \cup \{i\}$, $\alpha^{(k)}_{ij} = \exp(e^{(k)}_{ij}) / \sum_{l} \exp(e^{(k)}_{il})$,
 $h'^{(k)}_i = \sum_j \alpha^{(k)}_{ij} Wh^{(k)}_j$; Ausgabe: alle $h'^{(k)}$ nebeneinander (Schicht 1: $K = 4$, $f = 8$, danach ReLU; Schicht 2: $K = 1$, $f$ = Zahl der Klassen).
 
-**Statische Attention.** $e_{ij}$ ist monoton in $t_j = a^{\text{S}} \cdot Wh_j$ (LeakyReLU ist monoton, der Empfängeranteil $s_i$ ist für alle $j$ derselbe): in jedem einzelnen Kopf ist die Rangfolge der Nachbarn von $i$ nach $\alpha_{ij}$ ist für jedes $i$ die Rangfolge nach $t_j$.
+**Statische Attention.** $e_{ij}$ ist monoton in $t_j = a^{\text{S}} \cdot Wh_j$ (LeakyReLU ist monoton, der Empfängeranteil $s_i$ ist für alle $j$ derselbe): in jedem einzelnen Kopf ist die Rangfolge der Nachbarn von $i$ nach $\alpha_{ij}$ für jedes $i$ die Rangfolge nach $t_j$.
 
 **Verlust.** Kreuzentropie auf den bekannten Kunden plus Gewichtszerfall $\tfrac{\lambda}{2}(\lVert W^{(1)}\rVert^2 + \lVert W^{(2)}\rVert^2)$, $\lambda = 5 \cdot 10^{-4}$; Adam (0,01), 200 Epochen.
 
